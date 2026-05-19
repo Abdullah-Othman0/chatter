@@ -1,0 +1,100 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// SQLite doesn't support Enums natively in Prisma, so we'll use Strings for now
+// enum UserStatus { ONLINE | AWAY | DND | INVISIBLE }
+// enum ConvType { DIRECT | GROUP | AI_DIRECT }
+// enum MemberRole { OWNER | ADMIN | MEMBER }
+
+
+model User {
+  id            String         @id @default(cuid())
+  email         String         @unique
+  passwordHash  String
+  name          String
+  username      String         @unique
+  birthday      DateTime?
+  bio           String?
+  avatarUrl     String?
+  status        String         @default("ONLINE") // UserStatus enum
+  createdAt     DateTime       @default(now())
+  personas      Persona[]
+  memberships   Membership[]
+  messages      Message[]
+  refreshTokens RefreshToken[]
+}
+
+model Persona {
+  id           String   @id @default(cuid())
+  userId       String
+  name         String
+  avatarUrl    String?
+  description  String?
+  systemPrompt String
+  model        String   @default("gpt-4o")
+  style        String   @default("casual")
+  user         User     @relation(fields: [userId], references: [id])
+  memberships  Membership[]
+  messages     Message[]
+}
+
+model Conversation {
+  id          String       @id @default(cuid())
+  type        String // ConvType enum
+  name        String?
+  avatarUrl   String?
+  createdAt   DateTime     @default(now())
+  memberships Membership[]
+  messages    Message[]
+}
+
+model Membership {
+  id             String       @id @default(cuid())
+  conversationId String
+  userId         String?
+  personaId      String?
+  role           String       @default("MEMBER") // MemberRole enum
+  alwaysRespond  Boolean      @default(false)
+  joinedAt       DateTime     @default(now())
+  conversation   Conversation @relation(fields: [conversationId], references: [id])
+  user           User?        @relation(fields: [userId], references: [id])
+  persona        Persona?     @relation(fields: [personaId], references: [id])
+
+  // Exactly one of userId or personaId must be non-null
+  // This is enforced via logic and can be checked with @map or raw constraints
+}
+
+model Message {
+  id             String       @id @default(cuid())
+  conversationId String
+  senderId       String?
+  personaId      String?
+  content        String
+  replyToId      String?
+  attachments    String?
+  reactions      String?
+  createdAt      DateTime     @default(now())
+  editedAt       DateTime?
+  conversation   Conversation @relation(fields: [conversationId], references: [id])
+  sender         User?        @relation(fields: [senderId], references: [id])
+  persona        Persona?     @relation(fields: [personaId], references: [id])
+  replyTo        Message?     @relation("replies", fields: [replyToId], references: [id])
+  replies        Message[]    @relation("replies")
+}
+
+model RefreshToken {
+  id        String   @id @default(cuid())
+  userId    String
+  token     String   @unique
+  expiresAt DateTime
+  user      User     @relation(fields: [userId], references: [id])
+}

@@ -1,50 +1,87 @@
-# [PROJECT_NAME] Constitution
-<!-- Example: Spec Constitution, TaskFlow Constitution, etc. -->
+<!--
+SYNC IMPACT REPORT
+Version change: [0.0.0] -> [1.0.0]
+Modified principles: Initialized from User Input
+Added sections: Language & runtime, Frontend laws, Backend laws, Database laws, Real-time laws, Design laws, Security laws, Code quality laws, AI integration laws
+Removed sections: [PRINCIPLE_1_NAME] to [PRINCIPLE_5_NAME], [SECTION_2_NAME], [SECTION_3_NAME]
+Templates requiring updates: (✅ updated / ⚠ pending)
+- plan-template.md: ✅ updated (Technical Context & Constitution Check aligned with new laws)
+- spec-template.md: ✅ verified (No changes needed)
+- tasks-template.md: ✅ verified (No changes needed)
+Follow-up TODOs: None
+-->
+
+# Nebula Constitution
 
 ## Core Principles
 
-### [PRINCIPLE_1_NAME]
-<!-- Example: I. Library-First -->
-[PRINCIPLE_1_DESCRIPTION]
-<!-- Example: Every feature starts as a standalone library; Libraries must be self-contained, independently testable, documented; Clear purpose required - no organizational-only libraries -->
+### Language & runtime
+- TypeScript everywhere, strict mode on. No `any`, no `// @ts-ignore`.
+- Node 20+. ESModules only, no CommonJS.
+- All code must compile with zero errors before committing.
 
-### [PRINCIPLE_2_NAME]
-<!-- Example: II. CLI Interface -->
-[PRINCIPLE_2_DESCRIPTION]
-<!-- Example: Every library exposes functionality via CLI; Text in/out protocol: stdin/args → stdout, errors → stderr; Support JSON + human-readable formats -->
+### Frontend laws
+- React 18+ with functional components only. No class components, ever.
+- Tailwind CSS only for styling. No inline style objects, no CSS modules, no styled-components, no external UI libraries (shadcn, MUI, etc.).
+- State: React Query for all server state. Zustand for UI state only. No Redux, no Context for data fetching.
+- Routing: React Router v6 with loader/action pattern.
+- All components must be typed with explicit prop interfaces.
+- No `useEffect` for data fetching — use React Query exclusively.
 
-### [PRINCIPLE_3_NAME]
-<!-- Example: III. Test-First (NON-NEGOTIABLE) -->
-[PRINCIPLE_3_DESCRIPTION]
-<!-- Example: TDD mandatory: Tests written → User approved → Tests fail → Then implement; Red-Green-Refactor cycle strictly enforced -->
+### Backend laws
+- NestJS with decorators. No raw Express routes.
+- Every endpoint must have a DTO with class-validator decorators.
+- All DB access goes through the service layer — never query Prisma from a controller directly.
+- JwtAuthGuard applied globally; only auth endpoints are @Public().
+- Never trust client-sent user IDs — always derive from JWT via @CurrentUser() decorator.
+- All AI responses must be fully saved to DB after streaming completes, never partially.
 
-### [PRINCIPLE_4_NAME]
-<!-- Example: IV. Integration Testing -->
-[PRINCIPLE_4_DESCRIPTION]
-<!-- Example: Focus areas requiring integration tests: New library contract tests, Contract changes, Inter-service communication, Shared schemas -->
+### Database laws
+- Prisma is the only way to touch the database. No raw SQL except for pgvector similarity search.
+- Every schema change must have a migration. No --force in production.
+- Cursor-based pagination only (createdAt + id). No offset pagination.
 
-### [PRINCIPLE_5_NAME]
-<!-- Example: V. Observability, VI. Versioning & Breaking Changes, VII. Simplicity -->
-[PRINCIPLE_5_DESCRIPTION]
-<!-- Example: Text I/O ensures debuggability; Structured logging required; Or: MAJOR.MINOR.BUILD format; Or: Start simple, YAGNI principles -->
+### Real-time laws
+- Socket.io for all real-time features. No polling.
+- Typing indicators must be debounced 300ms and auto-cleared after 3s.
+- Every Socket event must be typed with a shared interface.
 
-## [SECTION_2_NAME]
-<!-- Example: Additional Constraints, Security Requirements, Performance Standards, etc. -->
+### Design laws (non-negotiable)
+- Galaxy theme: deep space background #05070f, always.
+- Glassmorphism cards: bg white/5, backdrop-blur-[16px], border white/8. No solid-color cards.
+- Font: Syne for display/headings, Inter for body. No other fonts.
+- Accent color: violet-400 (#a78bfa). Secondary: indigo-400 (#818cf8).
+- No light mode. Dark only.
+- No gradients except the star field background.
+- No third-party component libraries — build every UI component from scratch using Tailwind only.
+- All animations via Framer Motion. No CSS keyframes for component transitions.
+- Every interactive element must have a hover and focus state.
+- Mobile-first responsive design on every screen.
 
-[SECTION_2_CONTENT]
-<!-- Example: Technology stack requirements, compliance standards, deployment policies, etc. -->
+### Security laws
+- Passwords hashed with bcrypt (min 12 rounds). Never stored plain.
+- JWT in httpOnly cookies only. Never localStorage, never a response body.
+- All file uploads go to S3 via presigned URLs — the server never handles file bytes directly.
+- User-supplied content (persona system prompts, messages) must be sanitized before storage.
+- Rate limiting on all auth endpoints.
 
-## [SECTION_3_NAME]
-<!-- Example: Development Workflow, Review Process, Quality Gates, etc. -->
+### Code quality laws
+- No console.log in committed code. Use NestJS Logger.
+- Every public service method must have a JSDoc comment.
+- Folder structure must match the spec exactly — no improvising new directories.
+- Environment variables accessed only through a validated config service, never process.env directly.
+- No hardcoded strings for API URLs, bucket names, or model names — always from config.
 
-[SECTION_3_CONTENT]
-<!-- Example: Code review requirements, testing gates, deployment approval process, etc. -->
+### AI integration laws
+- OpenAI streaming only — never wait for a full response.
+- Persona system prompts are injected as the system message, always first in the messages array.
+- AI context window: last 20 messages per conversation, no more.
+- Never expose the system prompt content to the frontend.
+- Model names come from config, not hardcoded strings.
 
 ## Governance
-<!-- Example: Constitution supersedes all other practices; Amendments require documentation, approval, migration plan -->
 
-[GOVERNANCE_RULES]
-<!-- Example: All PRs/reviews must verify compliance; Complexity must be justified; Use [GUIDANCE_FILE] for runtime development guidance -->
+- All PRs/reviews must verify compliance with these laws.
+- Amendments to this constitution require a version bump and rationale justification.
 
-**Version**: [CONSTITUTION_VERSION] | **Ratified**: [RATIFICATION_DATE] | **Last Amended**: [LAST_AMENDED_DATE]
-<!-- Example: Version: 2.1.1 | Ratified: 2025-06-13 | Last Amended: 2025-07-16 -->
+**Version**: 1.0.0 | **Ratified**: 2026-03-22 | **Last Amended**: 2026-03-22
